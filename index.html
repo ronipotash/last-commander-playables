@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Last Commander</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#10261c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
+#app{position:relative;width:100%;height:100dvh;max-width:560px;margin:0 auto;background:radial-gradient(ellipse at 50% 38%,#2e7d52 0%,#1d5c3a 45%,#123c26 78%,#0b2a1a 100%);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:14px}
+.screen.on{display:flex}
+h1{margin:6vh 0 0;font-size:clamp(30px,9vw,46px);letter-spacing:.5px;text-align:center;text-shadow:0 3px 0 #7a4d00,0 6px 18px rgba(0,0,0,.5);color:#ffd75e}
+.sub{opacity:.92;text-align:center;margin:8px 12px 4px;font-size:15px;line-height:1.45}
+.langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px;max-width:420px}
+.chip{border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip.sel{border-color:#ffd75e;background:rgba(255,183,0,.25);font-weight:700}
+.label{margin-top:16px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
+.row{display:flex;gap:8px;margin-top:8px}
+.opt{min-width:52px;padding:10px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.opt.sel{border-color:#ffd75e;background:rgba(255,183,0,.3)}
+.big{margin-top:26px;background:linear-gradient(#ffcf4d,#f39c12);border:none;color:#4a2c00;font-size:22px;font-weight:900;padding:15px 54px;border-radius:999px;box-shadow:0 6px 0 #9a6200,0 12px 24px rgba(0,0,0,.45);cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #9a6200}
+.ghost{margin-top:14px;background:none;border:none;color:#ffe9a8;font-size:16px;text-decoration:underline;cursor:pointer}
+#how{position:absolute;inset:0;background:rgba(4,20,12,.94);display:none;flex-direction:column;align-items:center;padding:26px 24px;z-index:40;overflow:auto}
+#how.on{display:flex}
+#how p{max-width:430px;line-height:1.65;font-size:16px;margin:7px 0}
+/* game */
+#table{position:absolute;inset:0}
+.oval{position:absolute;left:4%;right:4%;top:15%;height:58%;border-radius:50%;border:14px solid #6b4423;background:radial-gradient(ellipse at 50% 45%,#35a065,#1e6b42 70%,#175232);box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 18px 40px rgba(0,0,0,.5)}
+.seat{position:absolute;width:104px;transform:translate(-50%,-50%);text-align:center;z-index:5;transition:opacity .4s}
+.seat .ava{width:52px;height:52px;margin:0 auto;border-radius:50%;background:linear-gradient(#fff8e1,#ffe0b2);border:3px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:29px;position:relative}
+.seat.turn .ava{border-color:#ffd75e;box-shadow:0 0 0 4px rgba(255,215,94,.45),0 0 22px #ffd75e}
+.seat.dead{opacity:.35;filter:grayscale(1)}
+.seat .nm{font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;margin-top:2px;white-space:nowrap}
+.life{font-size:30px;font-weight:900;line-height:1;color:#fff;text-shadow:0 2px 0 #b71c1c,0 3px 8px rgba(0,0,0,.6)}
+.life small{font-size:15px}
+.cards{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.mini{width:27px;height:38px;background:#fff;color:#222;border-radius:5px;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.mini.red{color:#c62828}.mini.shield{outline:3px solid #42a5f5}
+.seat.targetable{cursor:pointer}
+.seat.targetable .ava{animation:pulse .7s infinite alternate;border-color:#ff5252}
+@keyframes pulse{from{box-shadow:0 0 0 2px rgba(255,82,82,.5)}to{box-shadow:0 0 0 9px rgba(255,82,82,.15)}}
+#center{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);text-align:center;z-index:6;width:92%}
+#deck{width:56px;height:78px;margin:0 auto;border-radius:8px;background:repeating-linear-gradient(45deg,#7b1fa2 0 6px,#5e35b1 6px 12px);border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:24px}
+#drawn{width:84px;height:118px;margin:0 auto;background:#fff;color:#222;border-radius:10px;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(0,0,0,.55)}
+#drawn.red{color:#c62828}
+#drawn .v{font-size:46px;font-weight:900;line-height:1}
+#drawn .s{font-size:34px;line-height:1}
+.flip{animation:flip .45s ease}
+@keyframes flip{from{transform:rotateY(90deg) scale(.7)}to{transform:rotateY(0) scale(1)}}
+#msg{min-height:46px;margin-top:10px;font-size:17px;font-weight:700;text-shadow:0 2px 6px #000;line-height:1.35}
+#timerWrap{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:62%;height:9px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;z-index:9;display:none}
+#timerBar{height:100%;width:100%;background:linear-gradient(90deg,#ffd75e,#ff9800)}
+#actions{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:8px;justify-content:center;z-index:10;padding:0 10px}
+.act{flex:1;max-width:158px;border:none;border-radius:16px;padding:11px 4px;font-size:15px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.act small{display:block;font-size:20px}
+#btnAtk{background:linear-gradient(#ef5350,#c62828)}
+#btnFort{background:linear-gradient(#42a5f5,#1565c0)}
+#btnPlant{background:linear-gradient(#ab47bc,#6a1b9a)}
+.act:disabled{opacity:.35;cursor:default}
+.act.sel{outline:4px solid #ffd75e}
+#quit{position:absolute;top:8px;inset-inline-start:10px;z-index:11;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 12px;cursor:pointer}
+#over{position:absolute;inset:0;background:rgba(4,20,12,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+#over.on{display:flex}
+#over .trophy{font-size:74px}
+#over h2{font-size:34px;margin:8px 0;color:#ffd75e}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="screen on" id="menu">
+    <h1 id="title">👑 The Last Commander</h1>
+    <div class="sub" id="tagline"></div>
+    <div class="langs" id="langs"></div>
+    <div class="label" id="lblPlayers"></div>
+    <div class="row" id="countRow"></div>
+    <div class="label" id="lblDiff"></div>
+    <div class="row" id="diffRow"></div>
+    <button class="big" id="playBtn"></button>
+    <button class="ghost" id="howBtn"></button>
+  </div>
+  <div id="how"><h2 id="howTitle" style="color:#ffd75e"></h2><div id="howBody"></div>
+    <button class="big" id="howClose">OK</button></div>
+  <div class="screen" id="game">
+    <button id="quit">✕</button>
+    <div id="timerWrap"><div id="timerBar"></div></div>
+    <div id="table"><div class="oval"></div><div id="seats"></div>
+      <div id="center"><div id="deck">🂠</div><div id="drawn"><div class="v"></div><div class="s"></div></div><div id="msg"></div></div>
+    </div>
+    <div id="actions">
+      <button class="act" id="btnAtk"><small>⚔️</small><span></span></button>
+      <button class="act" id="btnFort"><small>🛡️</small><span></span></button>
+      <button class="act" id="btnPlant"><small>🎭</small><span></span></button>
+    </div>
+  </div>
+  <div id="over"><div class="trophy">🏆</div><h2 id="overTitle"></h2><div class="sub" id="overSub"></div>
+    <button class="big" id="againBtn"></button><button class="ghost" id="menuBtn"></button></div>
+</div>
+<script>
+"use strict";
+const I18N={
+en:{dir:"ltr",title:"👑 The Last Commander",tag:"Choose your move first. Then draw. Beat every shield and be the last one standing!",players:"Players",diff:"Bot difficulty",easy:"Easy",med:"Medium",hard:"Hard",play:"▶ Play",how:"How to play",you:"You",bot:"Bot",atk:"Attack",fort:"Fortify",plant:"Plant shield",yourTurn:"Your turn — choose an action!",pickTarget:"Now tap a rival!",waiting:n=>n+" is thinking…",drew:(n,c)=>n+" drew "+c,blocked:"🛡️ Blocked! Shield holds.",hit:(n,d)=>"💥 "+n+" takes "+d+" damage!",elim:n=>"☠️ "+n+" is eliminated!",fortified:n=>"🛡️ "+n+" replaced their shield.",planted:(a,b)=>"🎭 "+a+" planted a new shield on "+b+".",skip:n=>"⏰ "+n+" ran out of time — turn skipped.",win:"You are the Last Commander!",lose:n=>n+" is the Last Commander",again:"Play again",menu:"Main menu",life:"❤️",shield:"Shield",
+howBody:["🃏 Everyone gets 2 life cards (their sum = health ❤️) and 1 shield card.","🎯 On your turn FIRST choose an action and a target — only THEN you draw a card. The drawn card decides!","⚔️ Attack: if your drawn card is higher than the rival's shield, they take the difference as damage. Equal or lower = blocked.","🛡️ Fortify: the drawn card becomes your new shield.","🎭 Plant shield: the drawn card becomes a rival's new shield — great for weakening a strong shield!","☠️ Health at 0 = eliminated. Even 1 health means still alive. Last commander standing wins!","⏰ 15 seconds per turn. Time out = turn skipped."]},
+es:{dir:"ltr",title:"👑 El Último Comandante",tag:"Elige tu jugada primero. Luego roba. Supera cada escudo y sé el último en pie.",players:"Jugadores",diff:"Dificultad",easy:"Fácil",med:"Media",hard:"Difícil",play:"▶ Jugar",how:"Cómo jugar",you:"Tú",bot:"Bot",atk:"Atacar",fort:"Fortificar",plant:"Plantar escudo",yourTurn:"Tu turno: elige una acción",pickTarget:"Ahora toca un rival",waiting:n=>n+" está pensando…",drew:(n,c)=>n+" robó "+c,blocked:"🛡️ ¡Bloqueado!",hit:(n,d)=>"💥 "+n+" recibe "+d+" de daño",elim:n=>"☠️ "+n+" eliminado",fortified:n=>"🛡️ "+n+" cambió su escudo.",planted:(a,b)=>"🎭 "+a+" plantó un escudo en "+b+".",skip:n=>"⏰ "+n+" sin tiempo, turno saltado.",win:"¡Eres el Último Comandante!",lose:n=>n+" es el Último Comandante",again:"Jugar otra vez",menu:"Menú",life:"❤️",shield:"Escudo",
+howBody:["🃏 Cada uno recibe 2 cartas de vida (su suma = salud ❤️) y 1 escudo.","🎯 Primero elige acción y objetivo, DESPUÉS robas. La carta robada decide.","⚔️ Atacar: si tu carta supera el escudo rival, recibe la diferencia como daño.","🛡️ Fortificar: la carta robada es tu nuevo escudo.","🎭 Plantar escudo: la carta robada se vuelve el escudo de un rival.","☠️ Salud 0 = eliminado. Con 1 sigues vivo. ¡Gana el último en pie!","⏰ 15 segundos por turno."]},
+pt:{dir:"ltr",title:"👑 O Último Comandante",tag:"Escolha sua jogada primeiro. Depois compre. Vença cada escudo e seja o último de pé!",players:"Jogadores",diff:"Dificuldade",easy:"Fácil",med:"Médio",hard:"Difícil",play:"▶ Jogar",how:"Como jogar",you:"Você",bot:"Bot",atk:"Atacar",fort:"Fortificar",plant:"Plantar escudo",yourTurn:"Sua vez: escolha uma ação",pickTarget:"Agora toque num rival",waiting:n=>n+" está pensando…",drew:(n,c)=>n+" comprou "+c,blocked:"🛡️ Bloqueado!",hit:(n,d)=>"💥 "+n+" leva "+d+" de dano",elim:n=>"☠️ "+n+" eliminado",fortified:n=>"🛡️ "+n+" trocou o escudo.",planted:(a,b)=>"🎭 "+a+" plantou um escudo em "+b+".",skip:n=>"⏰ "+n+" sem tempo, vez pulada.",win:"Você é o Último Comandante!",lose:n=>n+" é o Último Comandante",again:"Jogar de novo",menu:"Menu",life:"❤️",shield:"Escudo",
+howBody:["🃏 Cada um recebe 2 cartas de vida (soma = saúde ❤️) e 1 escudo.","🎯 Primeiro escolha ação e alvo, DEPOIS compre. A carta comprada decide.","⚔️ Atacar: se sua carta passar do escudo rival, ele leva a diferença.","🛡️ Fortificar: a carta comprada vira seu novo escudo.","🎭 Plantar escudo: a carta comprada vira o escudo de um rival.","☠️ Saúde 0 = eliminado. Com 1 continua vivo. Vence o último de pé!","⏰ 15 segundos por vez."]},
+hi:{dir:"ltr",title:"👑 आख़िरी कमांडर",tag:"पहले अपनी चाल चुनो, फिर कार्ड खींचो। हर ढाल को हराओ और आख़िरी बचे रहो!",players:"खिलाड़ी",diff:"कठिनाई",easy:"आसान",med:"मध्यम",hard:"कठिन",play:"▶ खेलो",how:"कैसे खेलें",you:"तुम",bot:"बॉट",atk:"हमला",fort:"मज़बूत करो",plant:"ढाल लगाओ",yourTurn:"तुम्हारी बारी — चाल चुनो!",pickTarget:"अब प्रतिद्वंद्वी चुनो!",waiting:n=>n+" सोच रहा है…",drew:(n,c)=>n+" ने खींचा "+c,blocked:"🛡️ रोक लिया!",hit:(n,d)=>"💥 "+n+" को "+d+" नुकसान!",elim:n=>"☠️ "+n+" बाहर!",fortified:n=>"🛡️ "+n+" ने ढाल बदली।",planted:(a,b)=>"🎭 "+a+" ने "+b+" पर ढाल लगाई।",skip:n=>"⏰ "+n+" का समय ख़त्म, बारी छूटी।",win:"तुम हो आख़िरी कमांडर!",lose:n=>n+" है आख़िरी कमांडर",again:"फिर खेलो",menu:"मेनू",life:"❤️",shield:"ढाल",
+howBody:["🃏 हर खिलाड़ी को 2 जीवन कार्ड (योग = स्वास्थ्य ❤️) और 1 ढाल मिलती है।","🎯 पहले चाल और लक्ष्य चुनो, फिर कार्ड खींचो। खींचा कार्ड तय करता है!","⚔️ हमला: कार्ड ढाल से बड़ा हो तो अंतर के बराबर नुकसान।","🛡️ मज़बूत करो: खींचा कार्ड तुम्हारी नई ढाल।","🎭 ढाल लगाओ: खींचा कार्ड प्रतिद्वंद्वी की नई ढाल बनता है।","☠️ स्वास्थ्य 0 = बाहर। 1 पर भी जीवित। आख़िरी बचा जीता!","⏰ हर बारी 15 सेकंड।"]},
+id:{dir:"ltr",title:"👑 Komandan Terakhir",tag:"Pilih gerakanmu dulu, lalu ambil kartu. Kalahkan setiap perisai dan jadilah yang terakhir!",players:"Pemain",diff:"Kesulitan bot",easy:"Mudah",med:"Sedang",hard:"Sulit",play:"▶ Main",how:"Cara bermain",you:"Kamu",bot:"Bot",atk:"Serang",fort:"Perkuat",plant:"Tanam perisai",yourTurn:"Giliranmu — pilih aksi!",pickTarget:"Sekarang ketuk lawan!",waiting:n=>n+" sedang berpikir…",drew:(n,c)=>n+" mengambil "+c,blocked:"🛡️ Terhalang!",hit:(n,d)=>"💥 "+n+" kena "+d+" kerusakan!",elim:n=>"☠️ "+n+" tereliminasi!",fortified:n=>"🛡️ "+n+" mengganti perisai.",planted:(a,b)=>"🎭 "+a+" menanam perisai ke "+b+".",skip:n=>"⏰ "+n+" kehabisan waktu, giliran dilewati.",win:"Kamulah Komandan Terakhir!",lose:n=>n+" adalah Komandan Terakhir",again:"Main lagi",menu:"Menu",life:"❤️",shield:"Perisai",
+howBody:["🃏 Setiap pemain dapat 2 kartu nyawa (jumlah = kesehatan ❤️) dan 1 perisai.","🎯 Pilih aksi dan target DULU, baru ambil kartu. Kartu itulah yang menentukan!","⚔️ Serang: jika kartumu lebih tinggi dari perisai lawan, selisihnya jadi kerusakan.","🛡️ Perkuat: kartu yang diambil jadi perisai barumu.","🎭 Tanam perisai: kartu yang diambil jadi perisai baru lawan.","☠️ Kesehatan 0 = tereliminasi. 1 pun masih hidup. Terakhir menang!","⏰ 15 detik per giliran."]},
+fr:{dir:"ltr",title:"👑 Le Dernier Commandant",tag:"Choisis ton action d'abord, puis pioche. Brise chaque bouclier et reste le dernier debout !",players:"Joueurs",diff:"Difficulté",easy:"Facile",med:"Moyen",hard:"Difficile",play:"▶ Jouer",how:"Comment jouer",you:"Toi",bot:"Bot",atk:"Attaquer",fort:"Fortifier",plant:"Planter bouclier",yourTurn:"À toi — choisis une action !",pickTarget:"Touche un rival !",waiting:n=>n+" réfléchit…",drew:(n,c)=>n+" a pioché "+c,blocked:"🛡️ Bloqué !",hit:(n,d)=>"💥 "+n+" prend "+d+" dégâts !",elim:n=>"☠️ "+n+" éliminé !",fortified:n=>"🛡️ "+n+" a changé de bouclier.",planted:(a,b)=>"🎭 "+a+" a planté un bouclier sur "+b+".",skip:n=>"⏰ "+n+" hors délai, tour sauté.",win:"Tu es le Dernier Commandant !",lose:n=>n+" est le Dernier Commandant",again:"Rejouer",menu:"Menu",life:"❤️",shield:"Bouclier",
+howBody:["🃏 Chacun reçoit 2 cartes de vie (somme = santé ❤️) et 1 bouclier.","🎯 Choisis d'abord action et cible, ENSUITE pioche. La carte décide !","⚔️ Attaquer : si ta carte dépasse le bouclier rival, la différence devient dégâts.","🛡️ Fortifier : la carte piochée devient ton nouveau bouclier.","🎭 Planter : la carte piochée devient le bouclier d'un rival.","☠️ Santé 0 = éliminé. À 1, toujours vivant. Le dernier debout gagne !","⏰ 15 secondes par tour."]},
+de:{dir:"ltr",title:"👑 Der Letzte Kommandant",tag:"Wähle zuerst deinen Zug, dann ziehe. Brich jeden Schild und bleib als Letzter stehen!",players:"Spieler",diff:"Schwierigkeit",easy:"Leicht",med:"Mittel",hard:"Schwer",play:"▶ Spielen",how:"So geht's",you:"Du",bot:"Bot",atk:"Angreifen",fort:"Verstärken",plant:"Schild pflanzen",yourTurn:"Du bist dran — wähle eine Aktion!",pickTarget:"Tippe jetzt auf einen Gegner!",waiting:n=>n+" denkt nach…",drew:(n,c)=>n+" zog "+c,blocked:"🛡️ Blockiert!",hit:(n,d)=>"💥 "+n+" nimmt "+d+" Schaden!",elim:n=>"☠️ "+n+" ausgeschieden!",fortified:n=>"🛡️ "+n+" hat den Schild gewechselt.",planted:(a,b)=>"🎭 "+a+" pflanzte einen Schild auf "+b+".",skip:n=>"⏰ "+n+" Zeit um, Zug übersprungen.",win:"Du bist der Letzte Kommandant!",lose:n=>n+" ist der Letzte Kommandant",again:"Nochmal spielen",menu:"Menü",life:"❤️",shield:"Schild",
+howBody:["🃏 Jeder bekommt 2 Lebenskarten (Summe = Gesundheit ❤️) und 1 Schild.","🎯 Erst Aktion und Ziel wählen, DANN ziehen. Die Karte entscheidet!","⚔️ Angriff: Ist deine Karte höher als der gegnerische Schild, ist die Differenz Schaden.","🛡️ Verstärken: Die gezogene Karte wird dein neuer Schild.","🎭 Schild pflanzen: Die gezogene Karte wird der neue Schild eines Gegners.","☠️ Gesundheit 0 = raus. Bei 1 noch am Leben. Der Letzte gewinnt!","⏰ 15 Sekunden pro Zug."]},
+he:{dir:"rtl",title:"👑 המפקד האחרון",tag:"קודם בוחרים מהלך, אחר כך שולפים. עוברים כל מגן ונשארים אחרונים!",players:"שחקנים",diff:"רמת בוטים",easy:"קל",med:"בינוני",hard:"קשה",play:"▶ לשחק",how:"איך משחקים",you:"אתה",bot:"בוט",atk:"לתקוף",fort:"לחזק",plant:"לשתול מגן",yourTurn:"התור שלך — בחר פעולה!",pickTarget:"עכשיו הקש על יריב!",waiting:n=>n+" חושב…",drew:(n,c)=>n+" שלף "+c,blocked:"🛡️ נחסם! המגן החזיק.",hit:(n,d)=>"💥 "+n+" חטף "+d+" נזק!",elim:n=>"☠️ "+n+" הודח!",fortified:n=>"🛡️ "+n+" החליף מגן.",planted:(a,b)=>"🎭 "+a+" שתל מגן חדש ל"+b+".",skip:n=>"⏰ ל"+n+" נגמר הזמן — התור דולג.",win:"אתה המפקד האחרון!",lose:n=>n+" הוא המפקד האחרון",again:"לשחק שוב",menu:"תפריט",life:"❤️",shield:"מגן",
+howBody:["🃏 כל שחקן מקבל 2 קלפי חיים (הסכום = הבריאות ❤️) וקלף מגן אחד.","🎯 בתור שלך קודם בוחרים פעולה ומטרה, ורק אחר כך שולפים קלף. הקלף שנשלף קובע!","⚔️ תקיפה: אם הקלף גבוה ממגן היריב, ההפרש הוא הנזק. שווה או נמוך = נחסם.","🛡️ חיזוק: הקלף שנשלף הופך למגן החדש שלך.","🎭 שתילת מגן: הקלף שנשלף הופך למגן החדש של יריב.","☠️ בריאות 0 = הדחה. גם 1 זה עדיין חי. האחרון שנשאר מנצח!","⏰ 15 שניות לתור. נגמר הזמן = התור מדולג."]}
+};
+const LANGS=[["en","English"],["es","Español"],["pt","Português"],["hi","हिन्दी"],["id","Indonesia"],["fr","Français"],["de","Deutsch"],["he","עברית"]];
+let lang="en",count=4,diff="med";
+const $=id=>document.getElementById(id),T=()=>I18N[lang];
+const SUITS=["♠","♥","♦","♣"],RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const AVAS=["🎖️","🦅","🐺","🦁","🐯","🤖"];
+let players=[],deck=[],discard=[],turn=0,busy=false,pendingAction=null,timerInt=null,deadline=0,audioCtx=null;
+function beep(f,d){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newDeck(){const d=[];for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({v,s});return shuffle(d);}
+function drawCard(){if(!deck.length){deck=shuffle(discard);discard=[];}return deck.pop();}
+function cardLabel(c){return RANKS[c.v-1]+SUITS[c.s];}
+function applyLang(){const t=T();document.documentElement.lang=lang;document.documentElement.dir=t.dir;document.title=t.title.replace("👑 ","");
+$("title").textContent=t.title;$("tagline").textContent=t.tag;$("lblPlayers").textContent=t.players;$("lblDiff").textContent=t.diff;
+$("playBtn").textContent=t.play;$("howBtn").textContent=t.how;$("howTitle").textContent=t.how;
+$("howBody").innerHTML=t.howBody.map(p=>"<p>"+p+"</p>").join("");
+$("btnAtk").querySelector("span").textContent=t.atk;$("btnFort").querySelector("span").textContent=t.fort;$("btnPlant").querySelector("span").textContent=t.plant;
+$("againBtn").textContent=t.again;$("menuBtn").textContent=t.menu;
+document.querySelectorAll("#langs .chip").forEach(c=>c.classList.toggle("sel",c.dataset.l===lang));
+document.querySelectorAll("#diffRow .opt").forEach((b,i)=>b.textContent=[t.easy,t.med,t.hard][i]);
+if(players.length)render();}
+LANGS.forEach(([code,name])=>{const b=document.createElement("button");b.className="chip";b.dataset.l=code;b.textContent=name;b.onclick=()=>{lang=code;applyLang();};$("langs").appendChild(b);});
+[2,3,4,6].forEach(n=>{const b=document.createElement("button");b.className="opt"+(n===count?" sel":"");b.textContent=n;b.onclick=()=>{count=n;document.querySelectorAll("#countRow .opt").forEach(x=>x.classList.toggle("sel",+x.textContent===n));};$("countRow").appendChild(b);});
+["easy","med","hard"].forEach(d=>{const b=document.createElement("button");b.className="opt"+(d===diff?" sel":"");b.onclick=()=>{diff=d;document.querySelectorAll("#diffRow .opt").forEach((x,i)=>x.classList.toggle("sel",["easy","med","hard"][i]===d));};$("diffRow").appendChild(b);});
+$("howBtn").onclick=()=>$("how").classList.add("on");
+$("howClose").onclick=()=>$("how").classList.remove("on");
+$("playBtn").onclick=startGame;$("againBtn").onclick=()=>{$("over").classList.remove("on");startGame();};
+$("menuBtn").onclick=()=>{$("over").classList.remove("on");stopTimer();$("game").classList.remove("on");$("menu").classList.add("on");};
+$("quit").onclick=()=>{stopTimer();busy=false;$("game").classList.remove("on");$("menu").classList.add("on");};
+function positions(n){ // [left%,top%] human first (bottom)
+ if(n===2)return[[50,86],[50,13]];
+ if(n===3)return[[50,86],[18,20],[82,20]];
+ if(n===4)return[[50,86],[50,12],[10,47],[90,47]];
+ return[[50,87],[50,11],[17,17],[83,17],[8,50],[92,50]];}
+function startGame(){deck=newDeck();discard=[];players=[];pendingAction=null;busy=false;
+ for(let i=0;i<count;i++){const life=[drawCard(),drawCard()];players.push({name:i===0?T().you:T().bot+" "+i,ava:AVAS[i],human:i===0,life,hp:life[0].v+life[1].v,shield:drawCard(),alive:true});}
+ turn=0;$("menu").classList.remove("on");$("game").classList.add("on");hideDrawn();render();nextTurn();}
+function render(){const pos=positions(players.length);$("seats").innerHTML="";
+ players.forEach((p,i)=>{const d=document.createElement("div");d.className="seat"+(i===turn&&p.alive?" turn":"")+(p.alive?"":" dead");
+  d.style.left=pos[i][0]+"%";d.style.top=pos[i][1]+"%";
+  const targetable=pendingAction&&i!==0&&p.alive;
+  if(targetable)d.classList.add("targetable");
+  d.innerHTML='<div class="ava">'+p.ava+'</div><div class="nm">'+p.name+'</div><div class="life"><small>❤️</small> '+p.hp+'</div><div class="cards">'
+   +p.life.map(c=>'<div class="mini'+(c.s===1||c.s===2?" red":"")+'">'+RANKS[c.v-1]+'<span>'+SUITS[c.s]+'</span></div>').join("")
+   +'<div class="mini shield'+(p.shield.s===1||p.shield.s===2?" red":"")+'" title="'+T().shield+'">'+RANKS[p.shield.v-1]+'<span>'+SUITS[p.shield.s]+'</span></div></div>';
+  if(targetable)d.onclick=()=>resolve(pendingAction,i);
+  $("seats").appendChild(d);});
+ const humanTurn=turn===0&&players[0].alive&&!busy;
+ ["btnAtk","btnFort","btnPlant"].forEach(id=>$(id).disabled=!humanTurn);
+ $("btnAtk").classList.toggle("sel",pendingAction==="atk");$("btnPlant").classList.toggle("sel",pendingAction==="plant");}
+function msg(s){$("msg").textContent=s;}
+function hideDrawn(){$("drawn").style.display="none";$("deck").style.display="flex";}
+function showDrawn(c){$("deck").style.display="none";const d=$("drawn");d.style.display="flex";
+ d.className=(c.s===1||c.s===2)?"red":"";d.id="drawn";d.querySelector(".v").textContent=RANKS[c.v-1];d.querySelector(".s").textContent=SUITS[c.s];
+ d.classList.remove("flip");void d.offsetWidth;d.classList.add("flip");}
+function aliveIdx(){return players.map((p,i)=>p.alive?i:-1).filter(i=>i>=0);}
+function startTimer(){stopTimer();$("timerWrap").style.display="block";deadline=Date.now()+15000;
+ timerInt=setInterval(()=>{const left=deadline-Date.now();$("timerBar").style.width=Math.max(0,left/150)+"%";
+  if(left<=0){stopTimer();if(turn===0&&!busy){msg(T().skip(players[0].name));pendingAction=null;busy=true;render();setTimeout(()=>{busy=false;advance();},1100);}}},100);}
+function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;$("timerWrap").style.display="none";}
+function nextTurn(){if(aliveIdx().length<=1)return endGame();
+ if(!players[turn].alive)return advance();
+ render();
+ if(turn===0){msg(T().yourTurn);startTimer();}
+ else{msg(T().waiting(players[turn].name));setTimeout(botMove,900+Math.random()*700);}}
+function advance(){do{turn=(turn+1)%players.length;}while(!players[turn].alive&&aliveIdx().length>1);nextTurn();}
+$("btnAtk").onclick=()=>{if(busy||turn!==0)return;pendingAction="atk";msg(T().pickTarget);render();};
+$("btnPlant").onclick=()=>{if(busy||turn!==0)return;pendingAction="plant";msg(T().pickTarget);render();};
+$("btnFort").onclick=()=>{if(busy||turn!==0)return;resolve("fort",0);};
+function resolve(action,target){if(busy)return;busy=true;stopTimer();pendingAction=null;render();
+ const actor=players[turn],card=drawCard();beep(660,.12);showDrawn(card);
+ msg(T().drew(actor.name,cardLabel(card)));
+ setTimeout(()=>{let note="";
+  if(action==="atk"){const t=players[target];
+   if(card.v>t.shield.v){const dmg=Math.min(card.v-t.shield.v,t.hp);t.hp-=dmg;beep(180,.3);note=T().hit(t.name,dmg);
+    if(t.hp<=0){t.hp=0;t.alive=false;note+=" "+T().elim(t.name);}}
+   else{beep(320,.18);note=T().blocked;}
+   discard.push(card);}
+  else if(action==="fort"){discard.push(actor.shield);actor.shield=card;note=T().fortified(actor.name);beep(520,.15);}
+  else{const t=players[target];discard.push(t.shield);t.shield=card;note=T().planted(actor.name,t.name);beep(440,.15);}
+  msg(note);render();
+  setTimeout(()=>{hideDrawn();busy=false;
+   if(aliveIdx().length<=1)return endGame();
+   advance();},1500);
+ },1050);}
+function botMove(){if(busy||turn===0||!players[turn].alive)return;
+ const me=players[turn],rivals=aliveIdx().filter(i=>i!==turn);
+ let action,target;
+ if(diff==="easy"){action=["atk","fort","plant"][Math.floor(Math.random()*3)];
+  target=action==="fort"?turn:rivals[Math.floor(Math.random()*rivals.length)];}
+ else{const exp=7; // expected draw, bots never see the deck
+  const weakest=rivals.reduce((a,b)=>players[a].hp<=players[b].hp?a:b);
+  const softest=rivals.reduce((a,b)=>players[a].shield.v<=players[b].shield.v?a:b);
+  const strongestShield=rivals.reduce((a,b)=>players[a].shield.v>=players[b].shield.v?a:b);
+  const leader=rivals.reduce((a,b)=>players[a].hp>=players[b].hp?a:b);
+  if(me.shield.v<=3&&Math.random()<(diff==="hard"?.9:.65)){action="fort";target=turn;}
+  else if(diff==="hard"&&players[strongestShield].shield.v>=11&&players[strongestShield].hp<=10&&Math.random()<.75){action="plant";target=strongestShield;}
+  else if(players[softest].shield.v<exp){action="atk";target=(diff==="hard"&&players[weakest].shield.v<exp)?weakest:softest;}
+  else if(me.shield.v<=5){action="fort";target=turn;}
+  else if(diff==="hard"&&players[leader].shield.v>=10){action="plant";target=leader;}
+  else{action="atk";target=softest;}}
+ resolve(action,target);}
+function endGame(){stopTimer();const w=players[aliveIdx()[0]];
+ $("overTitle").textContent=w.human?T().win:T().lose(w.name);
+ $("overSub").textContent=w.ava+" "+w.name+" ❤️ "+w.hp;
+ $("over").classList.add("on");beep(880,.35);}
+applyLang();
+</script>
+</body>
+</html>

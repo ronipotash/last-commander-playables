@@ -1766,10 +1766,10 @@ html,body{overflow-x:hidden}
    fr:{"The Last Commander":"Le Dernier Commandant","Commander":"Commandant","How to play?":"Comment jouer ?","How to play":"Comment jouer","Play!":"Jouer !","Duel":"Duel","Bot level":"Niveau des bots","Easy":"Facile","Medium":"Moyen","Hard":"Difficile","Attack":"Attaquer","Fortify":"Fortifier","Plant shield":"Planter un bouclier","Got it!":"Compris !","League":"Ligue","points":"points","wins":"victoires","Leaderboard":"Classement","Home":"Accueil"},
    de:{"The Last Commander":"Der letzte Kommandant","Commander":"Kommandant","How to play?":"Wie spielt man?","How to play":"Spielanleitung","Play!":"Spielen!","Duel":"Duell","Bot level":"Bot-Stufe","Easy":"Leicht","Medium":"Mittel","Hard":"Schwer","Attack":"Angreifen","Fortify":"Befestigen","Plant shield":"Schild pflanzen","Got it!":"Verstanden!","League":"Liga","points":"Punkte","wins":"Siege","Leaderboard":"Bestenliste","Home":"Start"}
   };
-  var EN_KEYS=Object.keys(EN).sort(function(a,b){return b.length-a.length;});
+  var NAMES={en:{"נועה":"Noa","דני":"Danny","אבי":"Avi","מיכל":"Michal","יוסי":"Yossi"},es:{"נועה":"Lucía","דני":"Diego","אבי":"Alejandro","מיכל":"Carmen","יוסי":"José"},pt:{"נועה":"Beatriz","דני":"Rafael","אבי":"Lucas","מיכל":"Mariana","יוסי":"João"},hi:{"נועה":"प्रिया","דני":"अर्जुन","אבי":"रोहन","מיכל":"अनन्या","יוסי":"विक्रम"},id:{"נועה":"Sari","דני":"Budi","אבי":"Agus","מיכל":"Dewi","יוסי":"Joko"},fr:{"נועה":"Camille","דני":"Hugo","אבי":"Louis","מיכל":"Léa","יוסי":"Gabriel"},de:{"נועה":"Emma","דני":"Lukas","אבי":"Jonas","מיכל":"Mia","יוסי":"Finn"}};var EN_KEYS=Object.keys(EN).sort(function(a,b){return b.length-a.length;});
   function translateText(txt){
     if(!txt||S.lang==="he")return txt;
-    var out=txt;
+    var out=txt;var nm=NAMES[S.lang];if(nm){for(var k in nm)out=out.split(k).join(nm[k]);}
     if(out.trim()==="או")out=out.replace("או","or");
     out=out.replace(/עוד (\d+) נקודות לליגת/g,"$1 more points to League");
     for(var i=0;i<EN_KEYS.length;i++){var k=EN_KEYS[i];if(out.indexOf(k)>=0)out=out.split(k).join(EN[k]);}
@@ -1818,7 +1818,7 @@ html,body{overflow-x:hidden}
   };
   var bar=document.createElement("select");
   bar.className="lc-no-translate";bar.setAttribute("aria-label","Language");
-  bar.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9500;background:#fff;color:#123d24;border:0;border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);direction:ltr";setInterval(function(){bar.style.display=document.querySelector(".lobby")?"block":"none";},300);
+  bar.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9500;background:#fff;color:#1c2450;border:0;border-radius:18px;padding:14px 22px;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28);min-height:54px;direction:ltr";setInterval(function(){bar.style.display=document.querySelector(".lobby")?"block":"none";},300);
   [["en","English"],["es","Español"],["pt","Português"],["hi","हिन्दी"],["id","Indonesia"],["fr","Français"],["de","Deutsch"],["he","עברית"]].forEach(function(L){
     var o=document.createElement("option");o.value=L[0];o.textContent=L[1];bar.appendChild(o);
   });

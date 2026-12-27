@@ -1818,7 +1818,7 @@ html,body{overflow-x:hidden}
   };
   var bar=document.createElement("select");
   bar.className="lc-no-translate";bar.setAttribute("aria-label","Language");
-  bar.style.cssText="position:fixed;top:10px;inset-inline-end:10px;z-index:9500;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 10px;font-weight:800;font-size:13.5px;cursor:pointer";
+  bar.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9500;background:#fff;color:#123d24;border:0;border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);direction:ltr";setInterval(function(){bar.style.display=document.querySelector(".lobby")?"block":"none";},300);
   [["en","English"],["es","Español"],["pt","Português"],["hi","हिन्दी"],["id","Indonesia"],["fr","Français"],["de","Deutsch"],["he","עברית"]].forEach(function(L){
     var o=document.createElement("option");o.value=L[0];o.textContent=L[1];bar.appendChild(o);
   });
